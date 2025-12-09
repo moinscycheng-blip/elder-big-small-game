@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>數字比大小遊戲</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #f2f2f2;
+        padding: 20px;
+    }
+    #game-box {
+        background: white;
+        padding: 30px;
+        max-width: 400px;
+        margin: auto;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+    .number-btn {
+        font-size: 40px;
+        padding: 20px 40px;
+        margin: 20px;
+        width: 120px;
+        border-radius: 10px;
+        border: none;
+        background: #4CAF50;
+        color: white;
+        cursor: pointer;
+    }
+    .number-btn:hover {
+        background: #45a049;
+    }
+    #next-btn, #restart-btn {
+        font-size: 24px;
+        padding: 10px 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+        border: none;
+        background: #2196F3;
+        color: white;
+        cursor: pointer;
+    }
+    #message {
+        font-size: 30px;
+        margin-top: 20px;
+    }
+    #score {
+        font-size: 26px;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+<div id="game-box">
+    <h1>數字比大小遊戲</h1>
+    <div id="question"></div>
+    <div id="buttons"></div>
+    <div id="message"></div>
+    <button id="next-btn" style="display:none;">下一題</button>
+    <button id="restart-btn" style="display:none;">重新開始</button>
+    <div id="score"></div>
+</div>
+
+<script>
+    let questionCount = 0;
+    let score = 0;
+    let currentNumbers = [];
+
+    function getRandomNumber() {
+        return Math.floor(Math.random() * 90) + 10; // 10~99（兩位數）
+    }
+
+    function generateQuestion() {
+        document.getElementById("message").innerHTML = "";
+        document.getElementById("next-btn").style.display = "none";
+
+        if (questionCount >= 10) {
+            endGame();
+            return;
+        }
+
+        let num1 = getRandomNumber();
+        let num2 = getRandomNumber();
+
+        // 也允許出現一位數
+        if (Math.random() < 0.3) num1 = Math.floor(Math.random() * 9) + 1;
+        if (Math.random() < 0.3) num2 = Math.floor(Math.random() * 9) + 1;
+
+        currentNumbers = [num1, num2];
+        questionCount++;
+
+        document.getElementById("question").innerHTML = 
+            `<h2>第 ${questionCount} 題：請選擇較大的數字</h2>`;
+        document.getElementById("buttons").innerHTML = `
+            <button class="number-btn" onclick="choose(${num1})">${num1}</button>
+            <button class="number-btn" onclick="choose(${num2})">${num2}</button>
+        `;
+    }
+
+    function choose(selected) {
+        let correct = Math.max(currentNumbers[0], currentNumbers[1]);
+
+        if (selected === correct) {
+            score++;
+            document.getElementById("message").innerHTML = "✔ 正確！";
+        } else {
+            document.getElementById("message").innerHTML = "✘ 錯誤！ 正確答案是 " + correct;
+        }
+
+        document.getElementById("buttons").innerHTML = "";
+        document.getElementById("next-btn").style.display = "inline-block";
+    }
+
+    function endGame() {
+        document.getElementById("question").innerHTML = "<h2>遊戲結束！</h2>";
+        document.getElementById("message").innerHTML = "";
+        document.getElementById("buttons").innerHTML = "";
+        document.getElementById("score").innerHTML = "您的總分： " + score + " / 10";
+        document.getElementById("restart-btn").style.display = "inline-block";
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    document.getElementById("next-btn").onclick = generateQuestion;
+
+    document.getElementById("restart-btn").onclick = function() {
+        questionCount = 0;
+        score = 0;
+        document.getElementById("restart-btn").style.display = "none";
+        document.getElementById("score").innerHTML = "";
+        generateQuestion();
+    };
+
+    generateQuestion();
+</script>
+</body>
+</html>
